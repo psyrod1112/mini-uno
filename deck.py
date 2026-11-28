@@ -6,8 +6,8 @@ from card import (COLORS, ACTION_VALUES, WILD_VALUES,
 
 class Deck:
     def __init__(self):
-        self.cards = []          # 뽑을 더미 (맨 끝 = 맨 위)
-        self.discard_pile = []   # 버린 더미 (맨 끝 = 중앙 카드)
+        self.cards = []
+        self.discard_pile = []
         self._build()
         self.shuffle()
 
@@ -40,6 +40,9 @@ class Deck:
     def top(self):
         return self.discard_pile[-1] if self.discard_pile else None
 
+    def __len__(self):
+        return len(self.cards)
+
     def recycle(self):
         if len(self.discard_pile) <= 1:
             return
@@ -54,4 +57,4 @@ class Deck:
             if card.kind == "number":
                 self.discard_pile.append(card)
                 return card
-            self.cards.insert(0, card)   # 숫자 아닌 건 맨 아래로
+            self.cards.insert(0, card)

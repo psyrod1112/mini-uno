@@ -1,4 +1,3 @@
-"""MINI UNO 실행 파일: python main.py"""
 import tkinter as tk
 
 from game import UnoGame

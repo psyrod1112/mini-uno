@@ -5,9 +5,9 @@ WILD_VALUES = ["wild", "wild4"]
 
 class Card:
     def __init__(self, color, value, kind):
-        self.color = color    # "red" "yellow" "green" "blue" / Wild는 None
-        self.value = value    # 0~9, "skip", "reverse", "draw2", "wild", "wild4"
-        self.kind = kind      # "number", "action", "wild"
+        self.color = color
+        self.value = value
+        self.kind = kind
 
     def is_wild(self):
         return self.kind == "wild"
@@ -15,7 +15,7 @@ class Card:
     def is_playable_on(self, top_card, current_color):
         if self.is_wild():
             return True
-        if self.color == current_color:      # top_card.color 아님 (Wild 위에서 고른 색 때문)
+        if self.color == current_color:
             return True
         if self.value == top_card.value:
             return True
