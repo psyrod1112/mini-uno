@@ -1,5 +1,6 @@
 from pathlib import Path
 import tkinter as tk
+import tkinter.font as tkfont
 from PIL import Image, ImageTk
 
 BASE = Path(__file__).resolve().parent
@@ -11,6 +12,20 @@ ERROR = '#FF8A8A'
 
 COLOR_HEX = {'red': '#E5383B', 'yellow': '#F7C531', 'green': '#3BAA5C', 'blue': '#2F7DE1'}
 COLOR_KO = {'red': '빨강', 'yellow': '노랑', 'green': '초록', 'blue': '파랑'}
+
+# 한글이 깨지지 않도록 OS별로 설치된 한글 폰트를 골라 씀 (GameView 생성 시 결정)
+FONT_CANDIDATES = ('Malgun Gothic', '맑은 고딕', 'Apple SD Gothic Neo', 'AppleGothic',
+                   'Noto Sans CJK KR', 'Noto Sans KR', 'NanumGothic', 'NanumBarunGothic')
+FONT = 'TkDefaultFont'
+
+
+def pick_font(root):
+    available = set(tkfont.families(root))
+    for name in FONT_CANDIDATES:
+        if name in available:
+            return name
+    return 'TkDefaultFont'
+
 
 OPP_W, OPP_H = 50, 74
 PILE_W, PILE_H = 108, 160
@@ -27,6 +42,8 @@ def card_image_name(card):
 
 class GameView:
     def __init__(self, root, game):
+        global FONT
+        FONT = pick_font(root)
         self.root = root
         self.game = game
         self.message = ''
@@ -40,13 +57,13 @@ class GameView:
 
         header = tk.Frame(root, bg=BG)
         header.pack(fill='x', padx=28, pady=(20, 12))
-        tk.Label(header, text='MINI  UNO', font=('Arial', 25, 'bold'), bg=BG, fg=TEXT).pack(side='left')
-        self.turn_label = tk.Label(header, text='', font=('Arial', 14, 'bold'), bg=BG, fg=TEXT)
+        tk.Label(header, text='MINI  UNO', font=(FONT, 25, 'bold'), bg=BG, fg=TEXT).pack(side='left')
+        self.turn_label = tk.Label(header, text='', font=(FONT, 14, 'bold'), bg=BG, fg=TEXT)
         self.turn_label.pack(side='right')
 
         table = tk.Frame(root, bg=PANEL)
         table.pack(fill='both', expand=True, padx=28, pady=8)
-        self.opp_label = tk.Label(table, text='', bg=PANEL, fg=MUTED, font=('Arial', 11, 'bold'))
+        self.opp_label = tk.Label(table, text='', bg=PANEL, fg=MUTED, font=(FONT, 11, 'bold'))
         self.opp_label.pack(pady=(18, 8))
         self.opp_frame = tk.Frame(table, bg=PANEL)
         self.opp_frame.pack()
@@ -56,37 +73,37 @@ class GameView:
 
         draw_area = tk.Frame(center, bg=PANEL)
         draw_area.pack(side='left', padx=28)
-        tk.Label(draw_area, text='DRAW PILE', bg=PANEL, fg=MUTED, font=('Arial', 10)).pack(pady=8)
+        tk.Label(draw_area, text='DRAW PILE', bg=PANEL, fg=MUTED, font=(FONT, 10)).pack(pady=8)
         self.draw_pile = self.card(draw_area, 'back.png', PILE_W, PILE_H)
         self.draw_pile.configure(cursor='hand2')
         self.draw_pile.bind('<Button-1>', lambda e: self._on_draw_pile_click())
-        self.deck_count_label = tk.Label(draw_area, text='', bg=PANEL, fg=MUTED, font=('Arial', 10))
+        self.deck_count_label = tk.Label(draw_area, text='', bg=PANEL, fg=MUTED, font=(FONT, 10))
         self.deck_count_label.pack(pady=(6, 0))
 
         discard_area = tk.Frame(center, bg=PANEL)
         discard_area.pack(side='left', padx=28)
-        tk.Label(discard_area, text='DISCARD PILE', bg=PANEL, fg=MUTED, font=('Arial', 10)).pack(pady=8)
+        tk.Label(discard_area, text='DISCARD PILE', bg=PANEL, fg=MUTED, font=(FONT, 10)).pack(pady=8)
         self.discard_frame = tk.Frame(discard_area, bg=PANEL)
         self.discard_frame.pack()
         color_row = tk.Frame(discard_area, bg=PANEL)
         color_row.pack(pady=(6, 0))
         self.color_box = tk.Frame(color_row, width=18, height=18, bg=PANEL)
         self.color_box.pack(side='left', padx=(0, 6))
-        self.color_label = tk.Label(color_row, text='', bg=PANEL, fg=TEXT, font=('Arial', 10, 'bold'))
+        self.color_label = tk.Label(color_row, text='', bg=PANEL, fg=TEXT, font=(FONT, 10, 'bold'))
         self.color_label.pack(side='left')
 
-        self.msg_label = tk.Label(table, text='', bg=PANEL, fg=MUTED, font=('Arial', 11))
+        self.msg_label = tk.Label(table, text='', bg=PANEL, fg=MUTED, font=(FONT, 11))
         self.msg_label.pack(pady=(0, 20))
 
         hand_header = tk.Frame(root, bg=BG)
         hand_header.pack(fill='x', padx=32, pady=(8, 6))
-        self.hand_label = tk.Label(hand_header, text='', bg=BG, fg=TEXT, font=('Arial', 14, 'bold'))
+        self.hand_label = tk.Label(hand_header, text='', bg=BG, fg=TEXT, font=(FONT, 14, 'bold'))
         self.hand_label.pack(side='left')
         self.uno_button = tk.Button(hand_header, text='UNO!', bg='#F04459', fg='white', relief='flat',
-                                    font=('Arial', 12, 'bold'), padx=14, command=self.on_uno_click)
+                                    font=(FONT, 12, 'bold'), padx=14, command=self.on_uno_click)
         self.uno_button.pack(side='right', padx=5)
         self.draw_button = tk.Button(hand_header, text='+ DRAW', bg='#273B5B', fg='white', relief='flat',
-                                     font=('Arial', 12, 'bold'), padx=14, command=self.on_draw_click)
+                                     font=(FONT, 12, 'bold'), padx=14, command=self.on_draw_click)
         self.draw_button.pack(side='right', padx=5)
 
         self.hand_frame = tk.Frame(root, bg=BG)
@@ -160,10 +177,10 @@ class GameView:
 
         if waiting:
             self.draw_button.config(text='턴 넘기기', command=self.on_pass_click, bg='#5B3A27')
-            self.uno_button.config(bg='#FF2D4A', font=('Arial', 14, 'bold'))
+            self.uno_button.config(bg='#FF2D4A', font=(FONT, 14, 'bold'))
         else:
             self.draw_button.config(text='+ DRAW', command=self.on_draw_click, bg='#273B5B')
-            self.uno_button.config(bg='#F04459', font=('Arial', 12, 'bold'))
+            self.uno_button.config(bg='#F04459', font=(FONT, 12, 'bold'))
 
     def on_card_click(self, index):
         if self.game.awaiting_uno:
@@ -206,7 +223,7 @@ class GameView:
         popup.transient(self.root)
 
         tk.Label(popup, text='바꿀 색을 고르세요', bg=PANEL, fg=TEXT,
-                 font=('Arial', 13, 'bold')).pack(padx=24, pady=(18, 10))
+                 font=(FONT, 13, 'bold')).pack(padx=24, pady=(18, 10))
         row = tk.Frame(popup, bg=PANEL)
         row.pack(padx=20, pady=(0, 20))
 
@@ -217,7 +234,7 @@ class GameView:
         for color in ['red', 'yellow', 'green', 'blue']:
             tk.Button(row, text=COLOR_KO[color], bg=COLOR_HEX[color], fg='white',
                       activebackground=COLOR_HEX[color], relief='flat', width=6,
-                      font=('Arial', 12, 'bold'), command=lambda c=color: choose(c)).pack(side='left', padx=5)
+                      font=(FONT, 12, 'bold'), command=lambda c=color: choose(c)).pack(side='left', padx=5)
 
         popup.protocol('WM_DELETE_WINDOW', popup.destroy)
         popup.update_idletasks()
@@ -245,9 +262,9 @@ class GameView:
 
         widgets = [
             tk.Label(box, text=f'{self.game.current_player().name} 차례',
-                     bg=BG, fg=TEXT, font=('Arial', 32, 'bold')),
-            tk.Label(box, text=self.message, bg=BG, fg=MUTED, font=('Arial', 13)),
-            tk.Label(box, text='— 클릭해서 시작 —', bg=BG, fg=HIGHLIGHT, font=('Arial', 14, 'bold')),
+                     bg=BG, fg=TEXT, font=(FONT, 32, 'bold')),
+            tk.Label(box, text=self.message, bg=BG, fg=MUTED, font=(FONT, 13)),
+            tk.Label(box, text='— 클릭해서 시작 —', bg=BG, fg=HIGHLIGHT, font=(FONT, 14, 'bold')),
         ]
         for widget in widgets:
             widget.pack(pady=10)
@@ -266,16 +283,16 @@ class GameView:
         box.place(relx=0.5, rely=0.5, anchor='center')
 
         winner = self.game.get_winner()
-        tk.Label(box, text='🏆', bg=BG, fg=TEXT, font=('Arial', 48)).pack()
+        tk.Label(box, text='★', bg=BG, fg=HIGHLIGHT, font=(FONT, 48)).pack()
         tk.Label(box, text=f'{getattr(winner, "name", winner)} 승리!',
-                 bg=BG, fg=TEXT, font=('Arial', 32, 'bold')).pack(pady=10)
+                 bg=BG, fg=TEXT, font=(FONT, 32, 'bold')).pack(pady=10)
 
         buttons = tk.Frame(box, bg=BG)
         buttons.pack(pady=20)
         tk.Button(buttons, text='다시하기', bg='#F04459', fg='white', relief='flat',
-                  font=('Arial', 13, 'bold'), padx=18, command=self.restart).pack(side='left', padx=8)
+                  font=(FONT, 13, 'bold'), padx=18, command=self.restart).pack(side='left', padx=8)
         tk.Button(buttons, text='종료', bg='#273B5B', fg='white', relief='flat',
-                  font=('Arial', 13, 'bold'), padx=18, command=self.root.destroy).pack(side='left', padx=8)
+                  font=(FONT, 13, 'bold'), padx=18, command=self.root.destroy).pack(side='left', padx=8)
 
     def restart(self):
         ok, msg = self.game.start()
