@@ -1,32 +1,57 @@
 # MINI UNO
 
-Python 객체지향 프로그래밍 수업을 위한 로컬 2인 UNO 카드게임 프로젝트입니다. 한 대의 PC에서 두 사람이 번갈아 플레이하는 GUI 게임을 목표로 합니다.
+Python 객체지향 프로그래밍 수업을 위한 로컬 2인 UNO 카드게임입니다. 한 대의 PC에서 두 사람이 번갈아 플레이합니다.
 
 ## 주요 기능
 
 - 색상·숫자·기호에 따른 카드 내기
 - +2, Skip, Reverse, Wild, Wild +4 카드 효과
-- UNO 선언 및 승패 판정
-- 한 PC에서 번갈아 진행하는 2인 플레이
+- UNO 선언(미선언 시 2장 벌칙) 및 승패 판정
+- 턴 전환 시 손패를 가리는 2인 교대 플레이
 
-## 현재 상태
+## 게임 규칙 요약
 
-현재 저장소에는 카드 이미지와 **정적 GUI 미리보기**가 포함되어 있습니다. 게임 규칙 처리, 턴 진행, 버튼 이벤트 등 실제 게임 기능은 아직 구현되어 있지 않습니다.
+- 시작 시 각자 5장, 시작 카드는 숫자 카드
+- 같은 색 또는 같은 숫자·기호 카드만 낼 수 있으며, Wild는 언제나 가능
+- Skip / Reverse: 상대 턴을 건너뜀 (2인 게임이라 Reverse는 Skip과 동일)
+- +2 / Wild +4: 상대가 2장 / 4장을 뽑고 내 턴 유지
+- 손패가 1장 남으면 UNO 선언, 선언하지 않고 넘기면 2장 추가
+- 손패를 먼저 모두 낸 사람이 승리
 
-## 미리보기 실행
+## 실행 방법
 
-Python 3와 Tkinter가 필요합니다. Pillow를 설치한 뒤 실행하세요.
+Python 3, Tkinter, Pillow가 필요합니다.
 
 ```bash
 python -m pip install pillow
-python uno_design_kit/preview_gui.py
+python main.py            # GUI 게임
+python console_play.py    # 터미널 버전
 ```
 
-일부 Linux 환경에서는 Tkinter 설치를 위해 `python3-tk` 패키지가 별도로 필요할 수 있습니다.
+### Linux 참고
+
+- apt로 설치한 Pillow는 `sudo apt install python3-tk python3-pil.imagetk` 가 필요합니다.
+- uv로 설치한 Python은 Tk가 시스템 폰트를 읽지 못해 한글이 깨집니다. 시스템 Python(`/usr/bin/python3 main.py`)으로 실행하세요.
+
+## 테스트
+
+```bash
+python test_ad.py   # Card, Deck
+python test_b.py    # Player, UnoGame
+```
 
 ## 파일 구성
 
-- `Mini_UNO_프로젝트_기획서.pdf`: 프로젝트 기획 및 게임 규칙
-- `uno_design_kit/assets/cards/`: 카드 이미지 리소스
-- `uno_design_kit/preview.png`: 화면 콘셉트 이미지
-- `uno_design_kit/preview_gui.py`: 정적 화면 미리보기
+| 파일 | 역할 |
+|---|---|
+| `card.py` | 카드 클래스와 제출 가능 여부 판정 |
+| `deck.py` | 108장 덱 생성, 섞기, 뽑기, 버린 더미 |
+| `player.py` | 손패 관리, UNO 선언, 승리 확인 |
+| `game.py` | 게임 규칙, 턴 진행, 특수 카드 효과 (`UnoGame`) |
+| `gui.py` | Tkinter 화면 (`GameView`) |
+| `main.py` | GUI 실행 진입점 |
+| `console_play.py` | 터미널 버전 |
+| `test_ad.py`, `test_b.py` | 테스트 |
+| `assets/cards/` | 카드 이미지 |
+| `Mini_UNO_프로젝트_기획서.pdf` | 기획서 |
+| `uno_design_kit/` | 초기 디자인 키트 (정적 미리보기) |
