@@ -1,7 +1,3 @@
-"""MINI UNO 콘솔 실행기 — B의 게임 로직을 GUI 없이 검증하는 용도.
-
-입력: 숫자 = 그 번호의 카드 내기 / d = 뽑기 / u = UNO! / p = 턴 넘기기 / q = 종료
-"""
 from game import UnoGame
 
 COLOR_INPUT = {
@@ -40,20 +36,21 @@ def ask_color():
 
 
 def handle_command(game, command):
-    """명령 하나를 처리하고 (성공여부, 메시지)를 돌려준다."""
     if command == "d":
         return game.draw_card()
     if command == "u":
         return game.declare_uno()
     if command == "p":
         return game.pass_turn()
-    if command.isdigit():
+    try:
         index = int(command)
-        hand = game.current_player().hand
-        if 0 <= index < len(hand) and hand[index].is_wild() and not game.awaiting_uno:
-            return game.play(index, ask_color())
-        return game.play(index)
-    return False, "알 수 없는 입력입니다."
+    except ValueError:
+        return False, "알 수 없는 입력입니다."
+
+    hand = game.current_player().hand
+    if 0 <= index < len(hand) and hand[index].is_wild() and not game.awaiting_uno:
+        return game.play(index, ask_color())
+    return game.play(index)
 
 
 def main():

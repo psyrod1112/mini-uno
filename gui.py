@@ -1,4 +1,3 @@
-"""MINI UNO GUI — uno_design_kit/preview_gui.py의 배치를 그대로 쓰고, 카드 자리를 게임 상태로 채운다."""
 from pathlib import Path
 import tkinter as tk
 from PIL import Image, ImageTk
@@ -7,22 +6,20 @@ BASE = Path(__file__).resolve().parent
 CARD_DIR = BASE / 'assets' / 'cards'
 
 BG, PANEL, TEXT, MUTED = '#10192C', '#17243A', '#ffffff', '#b2c4d9'
-HIGHLIGHT = '#FFD84D'   # 낼 수 있는 카드 테두리
+HIGHLIGHT = '#FFD84D'
 ERROR = '#FF8A8A'
 
 COLOR_HEX = {'red': '#E5383B', 'yellow': '#F7C531', 'green': '#3BAA5C', 'blue': '#2F7DE1'}
 COLOR_KO = {'red': '빨강', 'yellow': '노랑', 'green': '초록', 'blue': '파랑'}
 
-# 카드 크기 (키트 기준)
 OPP_W, OPP_H = 50, 74
 PILE_W, PILE_H = 108, 160
 HAND_W, HAND_H = 85, 126
-HAND_AREA = 1000   # 손패가 차지할 수 있는 가로 폭(px)
+HAND_AREA = 1000
 OPP_AREA = 900
 
 
 def card_image_name(card):
-    """Card → 키트 이미지 파일명"""
     if card.color is None:
         return f'wild_{card.value}.png'
     return f'{card.color}_{card.value}.png'
@@ -35,20 +32,18 @@ class GameView:
         self.message = ''
         self.message_ok = True
         self.overlay = None
-        self.images = {}   # PhotoImage 참조 유지 (없으면 이미지가 사라짐) — (파일명, 가로, 세로)로 캐시
+        self.images = {}
 
         root.title('Mini UNO')
         root.geometry('1060x750')
         root.configure(bg=BG)
 
-        # ----- 헤더 -----
         header = tk.Frame(root, bg=BG)
         header.pack(fill='x', padx=28, pady=(20, 12))
         tk.Label(header, text='MINI  UNO', font=('Arial', 25, 'bold'), bg=BG, fg=TEXT).pack(side='left')
         self.turn_label = tk.Label(header, text='', font=('Arial', 14, 'bold'), bg=BG, fg=TEXT)
         self.turn_label.pack(side='right')
 
-        # ----- 테이블 (상대 + 중앙) -----
         table = tk.Frame(root, bg=PANEL)
         table.pack(fill='both', expand=True, padx=28, pady=8)
         self.opp_label = tk.Label(table, text='', bg=PANEL, fg=MUTED, font=('Arial', 11, 'bold'))
@@ -83,7 +78,6 @@ class GameView:
         self.msg_label = tk.Label(table, text='', bg=PANEL, fg=MUTED, font=('Arial', 11))
         self.msg_label.pack(pady=(0, 20))
 
-        # ----- 손패 헤더 + 버튼 -----
         hand_header = tk.Frame(root, bg=BG)
         hand_header.pack(fill='x', padx=32, pady=(8, 6))
         self.hand_label = tk.Label(hand_header, text='', bg=BG, fg=TEXT, font=('Arial', 14, 'bold'))
@@ -95,11 +89,9 @@ class GameView:
                                      font=('Arial', 12, 'bold'), padx=14, command=self.on_draw_click)
         self.draw_button.pack(side='right', padx=5)
 
-        # ----- 손패 -----
         self.hand_frame = tk.Frame(root, bg=BG)
         self.hand_frame.pack(pady=(7, 22))
 
-    # ================= 그리기 =================
     def photo(self, filename, width, height):
         key = (filename, width, height)
         if key not in self.images:
@@ -108,10 +100,9 @@ class GameView:
         return self.images[key]
 
     def card(self, parent, filename, width, height, padx=6):
-        """카드 이미지 Label을 만들어 왼쪽부터 붙이고 돌려준다."""
         try:
             label = tk.Label(parent, image=self.photo(filename, width, height), bd=0, bg=parent['bg'])
-        except FileNotFoundError:   # 이미지 이름이 안 맞을 때 통합 중에 바로 알아보도록
+        except FileNotFoundError:
             label = tk.Label(parent, text=filename, width=10, height=4, bg='#444', fg='white')
         label.pack(side='left', padx=padx)
         return label
@@ -123,7 +114,6 @@ class GameView:
 
     @staticmethod
     def fit(count, area, max_w, max_h, gap, min_w):
-        """카드가 많으면 가로 폭에 맞게 줄인 (가로, 세로)"""
         width = max(min_w, min(max_w, area // max(count, 1) - gap))
         return width, round(width * max_h / max_w)
 
@@ -133,17 +123,16 @@ class GameView:
         other = game.other_player()
         waiting = game.awaiting_uno
 
-        # 헤더
         self.turn_label.config(text=f'{player.name} 차례')
 
-        # 상대: 뒷면 × 손패 수
         self.clear(self.opp_frame)
-        self.opp_label.config(text=f'OPPONENT  •  {other.name}  ({len(other.hand)}장)')
+        uno_alert = '   UNO!' if other.uno_declared and len(other.hand) == 1 else ''
+        self.opp_label.config(text=f'OPPONENT  •  {other.name}  ({len(other.hand)}장){uno_alert}',
+                              fg=HIGHLIGHT if uno_alert else MUTED)
         w, h = self.fit(len(other.hand), OPP_AREA, OPP_W, OPP_H, gap=8, min_w=14)
         for _ in other.hand:
             self.card(self.opp_frame, 'back.png', w, h, padx=3)
 
-        # 중앙: 맨 위 카드 + 현재 색
         self.clear(self.discard_frame)
         if game.top_card is not None:
             self.card(self.discard_frame, card_image_name(game.top_card), PILE_W, PILE_H)
@@ -151,17 +140,13 @@ class GameView:
         self.color_box.config(bg=COLOR_HEX.get(color, PANEL))
         self.color_label.config(text=f'현재 색: {COLOR_KO.get(color, "-")}')
 
-        deck = getattr(game, 'deck', None)
-        self.deck_count_label.config(text=f'{len(deck.cards)}장' if deck is not None else '')
+        self.deck_count_label.config(text=f'{len(game.deck)}장' if game.deck is not None else '')
 
-        # 메시지
         self.msg_label.config(text=self.message, fg=MUTED if self.message_ok else ERROR)
 
-        # 손패: 낼 수 있는 카드는 노란 테두리, UNO 대기 중에는 클릭 막기
         self.clear(self.hand_frame)
         self.hand_label.config(text=f'YOUR HAND  •  {player.name}  ({len(player.hand)}장)')
         playable = [] if waiting else player.playable_indices(game.top_card, color)
-        # 한 칸 = 카드 + 테두리(3*2) + 여백(3*2). 한 줄에 다 안 들어가면 여러 줄로 감싼다.
         slot_extra, min_w = 12, 44
         per_row = max(1, min(len(player.hand), HAND_AREA // (min_w + slot_extra)))
         w, h = self.fit(per_row, HAND_AREA, HAND_W, HAND_H, gap=slot_extra, min_w=min_w)
@@ -173,7 +158,6 @@ class GameView:
                 label.configure(cursor='hand2')
                 label.bind('<Button-1>', lambda e, i=i: self.on_card_click(i))
 
-        # 버튼: UNO 대기 중이면 DRAW → 턴 넘기기
         if waiting:
             self.draw_button.config(text='턴 넘기기', command=self.on_pass_click, bg='#5B3A27')
             self.uno_button.config(bg='#FF2D4A', font=('Arial', 14, 'bold'))
@@ -181,7 +165,6 @@ class GameView:
             self.draw_button.config(text='+ DRAW', command=self.on_draw_click, bg='#273B5B')
             self.uno_button.config(bg='#F04459', font=('Arial', 12, 'bold'))
 
-    # ================= 이벤트 =================
     def on_card_click(self, index):
         if self.game.awaiting_uno:
             return
@@ -195,7 +178,6 @@ class GameView:
         self.after_action(self.game.draw_card)
 
     def _on_draw_pile_click(self):
-        # 덱 더미를 눌러도 뽑기 (UNO 대기 중에는 무시)
         if not self.game.awaiting_uno:
             self.on_draw_click()
 
@@ -237,7 +219,6 @@ class GameView:
                       activebackground=COLOR_HEX[color], relief='flat', width=6,
                       font=('Arial', 12, 'bold'), command=lambda c=color: choose(c)).pack(side='left', padx=5)
 
-        # 창을 닫으면 아무 일도 일어나지 않음
         popup.protocol('WM_DELETE_WINDOW', popup.destroy)
         popup.update_idletasks()
         x = self.root.winfo_rootx() + (self.root.winfo_width() - popup.winfo_width()) // 2
@@ -245,7 +226,6 @@ class GameView:
         popup.geometry(f'+{x}+{y}')
         popup.grab_set()
 
-    # ================= 덮개 화면 =================
     def _make_overlay(self):
         self._close_overlay()
         self.overlay = tk.Frame(self.root, bg=BG)
@@ -259,7 +239,6 @@ class GameView:
             self.overlay = None
 
     def show_ready_screen(self):
-        """손패를 가리는 덮개 — 다음 사람이 클릭하면 치우고 그린다."""
         cover = self._make_overlay()
         box = tk.Frame(cover, bg=BG)
         box.place(relx=0.5, rely=0.5, anchor='center')
@@ -301,4 +280,4 @@ class GameView:
     def restart(self):
         ok, msg = self.game.start()
         self.message, self.message_ok = msg, ok
-        self.show_ready_screen()   # 첫 플레이어 손패도 가린 채로 시작
+        self.show_ready_screen()
